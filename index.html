@@ -1,158 +1,343 @@
-<!DOCTYPE html>
-<html lang="en" style="color-scheme: dark">
+<!doctype html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1A1917">
+<meta name="color-scheme" content="dark">
 <title>Copy Pad</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600&display=swap">
 <style>
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#1A1917;color:#F0EEE6;font-family:'Newsreader',Georgia,'Times New Roman',serif}
-.page{min-height:100vh;display:flex;justify-content:center;padding:40px 20px 56px}
-.wrap{width:100%;max-width:560px;display:flex;flex-direction:column;gap:28px}
-h1{margin:0;font-size:38px;font-weight:500;letter-spacing:-0.01em;line-height:1.1}
-h2{margin:0;font-size:24px;font-weight:500}
-section{display:flex;flex-direction:column;gap:14px}
-label{font-size:16px;color:#A8A395}
-textarea{width:100%;min-height:190px;padding:18px 20px;font-family:inherit;font-size:19px;line-height:1.55;color:#F0EEE6;background:#262421;border:1px solid #3D3A34;border-radius:18px;resize:vertical}
-textarea:focus{outline:2px solid #E58A6A;outline-offset:2px}
-textarea::placeholder{color:#9C978A}
-button{font-family:inherit;cursor:pointer}
-button:focus-visible{outline:2px solid #E58A6A;outline-offset:2px}
-#copy{width:100%;min-height:56px;border:none;border-radius:16px;background:#D97757;color:#141413;font-size:20px;font-weight:500;letter-spacing:.02em}
-#copy:disabled{opacity:.4;cursor:default}
-#status{min-height:20px;font-size:15px;font-style:italic;color:#A8A395}
-.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-#clear{min-height:44px;padding:0 4px;border:none;background:transparent;color:#A8A395;font-size:16px;text-decoration:underline}
-#empty{margin:0;padding:22px 0;font-size:17px;font-style:italic;color:#A8A395;border-top:1px solid #34312B}
-.item{display:flex;flex-direction:column;gap:10px;padding:18px 0;border-top:1px solid #34312B}
-.item p{margin:0;font-size:18px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
-.item p.open{-webkit-line-clamp:unset;display:block}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.when{font-size:15px;color:#A8A395}
-.btns{display:flex;gap:8px}
-.btns button{min-height:44px;padding:0 16px;border:1px solid #4A463E;border-radius:12px;background:transparent;color:#F0EEE6;font-size:16px}
-@media (max-width:380px){.row{flex-direction:column;align-items:flex-start}}
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #1A1917;
+    color: #F0EEE6;
+    font-family: 'Lexend', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 300;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .page {
+    display: flex;
+    justify-content: center;
+    padding: calc(40px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+  }
+  .wrap {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  h1 { margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { margin: 0; font-size: 21px; font-weight: 600; }
+  section { display: flex; flex-direction: column; gap: 14px; }
+  label { font-size: 16px; color: #A8A395; }
+
+  .pad-wrap {
+    padding: 1.5px;
+    border-radius: 18px;
+    background: #262421;
+    box-shadow: inset 0 0 0 1px #3D3A34;
+    transition: box-shadow .2s, background .2s;
+  }
+  .pad-wrap:focus-within { background: #4285F4; box-shadow: 0 0 22px rgba(66,133,244,.28); }
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 190px;
+    padding: 18px 20px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 300;
+    line-height: 1.55;
+    color: #F0EEE6;
+    background: #262421;
+    border: none;
+    border-radius: 16.5px;
+    resize: vertical;
+    outline: none;
+  }
+  textarea::placeholder { color: #9C978A; }
+
+  button { font-family: inherit; cursor: pointer; }
+  button:focus-visible, .entry-text:focus-visible { outline: 2px solid #8AB4F8; outline-offset: 2px; }
+
+  .copy-btn {
+    display: block;
+    width: 100%;
+    min-height: 56px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #5A9BFF 0%, #2F6BDC 100%);
+    color: #FFFFFF;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    transition: opacity .2s, filter .15s;
+  }
+  .copy-btn:hover:not(:disabled) { filter: brightness(1.06); }
+  .copy-btn:active:not(:disabled) { filter: brightness(0.95); }
+  .copy-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  .status { min-height: 20px; font-size: 15px; color: #A8A395; }
+
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .link-btn {
+    min-height: 44px; padding: 0 4px; border: none; background: transparent;
+    color: #A8A395; font-size: 15px; font-weight: 400; text-decoration: underline;
+  }
+  .link-btn:hover { color: #F0EEE6; }
+  [hidden] { display: none !important; }
+
+  .empty { margin: 0; padding: 22px 0; font-size: 15px; color: #A8A395; border-top: 1px solid #34312B; }
+
+  .entry { display: flex; flex-direction: column; gap: 10px; padding: 18px 0; border-top: 1px solid #34312B; }
+  .entry-text {
+    margin: 0; font-size: 16px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    cursor: pointer;
+  }
+  .entry.open .entry-text { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+  .entry-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .when { font-size: 15px; color: #A8A395; }
+  .actions { display: flex; gap: 8px; }
+  .ghost-btn {
+    min-height: 44px; padding: 0 16px; border: 1px solid #4A463E; border-radius: 12px;
+    background: transparent; color: #F0EEE6; font-size: 15px; font-weight: 400;
+    transition: background .15s;
+  }
+  .ghost-btn:hover { background: #262421; }
+
+  @media (max-width: 380px) {
+    .page { padding-top: calc(28px + env(safe-area-inset-top)); padding-left: calc(16px + env(safe-area-inset-left)); padding-right: calc(16px + env(safe-area-inset-right)); }
+    h1 { font-size: 30px; }
+    .copy-btn { font-size: 18px; }
+    .entry-foot { flex-direction: column; align-items: stretch; }
+    .actions { width: 100%; }
+    .ghost-btn { flex: 1; }
+  }
+  @media (min-width: 768px) {
+    .page { padding-top: 72px; }
+    .wrap { gap: 36px; }
+    h1 { font-size: 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
 </style>
 </head>
 <body>
-<div class="page"><div class="wrap">
-  <header><h1>Copy Pad</h1></header>
+<div class="page">
+  <main class="wrap">
+    <header><h1>Copy Pad</h1></header>
 
-  <section>
-    <label for="pad">Your text</label>
-    <textarea id="pad" placeholder="Type or paste here…" rows="7"></textarea>
-    <button type="button" id="copy" disabled>Copy</button>
-    <div id="status" role="status" aria-live="polite"></div>
-  </section>
+    <section aria-label="Editor">
+      <label for="pad">Your text</label>
+      <div class="pad-wrap">
+        <textarea id="pad" rows="7" placeholder="Type or paste here…" autocomplete="off" autocapitalize="sentences"></textarea>
+      </div>
+      <button type="button" id="copyBtn" class="copy-btn" disabled>Copy</button>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </section>
 
-  <section>
-    <div class="head">
-      <h2>Recent copies</h2>
-      <button type="button" id="clear" hidden>Clear all</button>
-    </div>
-    <p id="empty">Nothing here yet. Your last 5 copies will appear here.</p>
-    <div id="list"></div>
-  </section>
-</div></div>
+    <section aria-label="History">
+      <div class="head">
+        <h2>Recent copies</h2>
+        <button type="button" id="clearBtn" class="link-btn" hidden>Clear all</button>
+      </div>
+      <p id="empty" class="empty">Nothing here yet. Your last 5 copies will appear here.</p>
+      <div id="list"></div>
+    </section>
+  </main>
+</div>
 
 <script>
 (function () {
-  var HK = 'copypad:history:v1', DK = 'copypad:draft:v1';
-  var pad = document.getElementById('pad'), btn = document.getElementById('copy'),
-      statusEl = document.getElementById('status'), clearBtn = document.getElementById('clear'),
-      emptyEl = document.getElementById('empty'), listEl = document.getElementById('list');
-  var history = [], expanded = '', timer;
+  'use strict';
 
-  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var HISTORY_KEY = 'copypad:history:v1';
+  var DRAFT_KEY = 'copypad:draft:v1';
+  var MAX = 5;
 
-  try {
-    var arr = JSON.parse(lsGet(HK) || '[]');
-    history = Array.isArray(arr) ? arr.slice(0, 5) : [];
-  } catch (e) { history = []; }
-  pad.value = lsGet(DK) || '';
+  var pad = document.getElementById('pad');
+  var copyBtn = document.getElementById('copyBtn');
+  var statusEl = document.getElementById('status');
+  var listEl = document.getElementById('list');
+  var emptyEl = document.getElementById('empty');
+  var clearBtn = document.getElementById('clearBtn');
 
+  var history = [];
+  var expandedId = '';
+  var btnTimer = null;
+
+  function load(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function save(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) {}
+  }
+
+  function readHistory() {
+    try {
+      var arr = JSON.parse(load(HISTORY_KEY) || '[]');
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (h) { return h && typeof h.text === 'string'; }).slice(0, MAX);
+    } catch (e) { return []; }
+  }
+  function writeHistory() { save(HISTORY_KEY, JSON.stringify(history)); }
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
   function fmt(ts) {
-    var d = new Date(ts), p = function (n) { return String(n).padStart(2, '0'); };
-    return p(d.getHours()) + ':' + p(d.getMinutes()) + ' · ' + p(d.getDate()) + '/' + p(d.getMonth() + 1);
+    var d = new Date(ts);
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' · ' + pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1);
   }
-  function setStatus(m) { statusEl.textContent = m; }
 
-  function writeClip(t) {
-    function fallback() {
-      try {
-        var ta = document.createElement('textarea');
-        ta.value = t; ta.setAttribute('readonly', '');
-        ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
-        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
-        var ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        return ok;
-      } catch (e) { return false; }
-    }
+  function writeClipboard(text) {
     if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return fallback(); });
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
     }
-    return Promise.resolve(fallback());
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
   }
 
-  function updateBtn() { btn.disabled = !pad.value.trim(); }
+  function setStatus(msg) { statusEl.textContent = msg; }
 
-  function render() {
-    clearBtn.hidden = history.length === 0;
-    emptyEl.hidden = history.length > 0;
-    listEl.textContent = '';
-    history.forEach(function (h) {
-      var item = document.createElement('div'); item.className = 'item';
-      var p = document.createElement('p');
-      p.className = expanded === h.id ? 'open' : '';
-      p.textContent = h.text;
-      p.setAttribute('role', 'button'); p.tabIndex = 0;
-      p.setAttribute('aria-expanded', expanded === h.id ? 'true' : 'false');
-      var toggle = function () { expanded = expanded === h.id ? '' : h.id; render(); };
-      p.addEventListener('click', toggle);
-      p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
-      var row = document.createElement('div'); row.className = 'row';
-      var when = document.createElement('span'); when.className = 'when'; when.textContent = fmt(h.ts);
-      var btns = document.createElement('div'); btns.className = 'btns';
-      var again = document.createElement('button'); again.type = 'button'; again.textContent = 'Copy again';
-      again.addEventListener('click', function () { copyAndRecord(h.text, false); });
-      var edit = document.createElement('button'); edit.type = 'button'; edit.textContent = 'Edit';
-      edit.addEventListener('click', function () {
-        pad.value = h.text; lsSet(DK, h.text); updateBtn();
-        window.scrollTo({ top: 0, behavior: 'smooth' }); pad.focus();
-      });
-      btns.appendChild(again); btns.appendChild(edit);
-      row.appendChild(when); row.appendChild(btns);
-      item.appendChild(p); item.appendChild(row);
-      listEl.appendChild(item);
-    });
+  function updateButton() {
+    copyBtn.disabled = !pad.value.trim();
   }
 
-  function copyAndRecord(t, clearBox) {
-    if (!t || !t.trim()) return;
-    writeClip(t).then(function (ok) {
-      if (!ok) { setStatus('Could not copy. Please select the text and copy it manually.'); return; }
-      history = [{ id: String(Date.now()), text: t, ts: Date.now() }]
-        .concat(history.filter(function (h) { return h.text !== t; })).slice(0, 5);
-      lsSet(HK, JSON.stringify(history));
-      if (clearBox) { pad.value = ''; lsSet(DK, ''); updateBtn(); }
-      setStatus('Copied to clipboard.'); btn.textContent = 'Copied ✓';
-      clearTimeout(timer);
-      timer = setTimeout(function () { setStatus(''); btn.textContent = 'Copy'; }, 1800);
+  function flashCopied() {
+    copyBtn.textContent = 'Copied ✓';
+    setStatus('Copied to clipboard.');
+    clearTimeout(btnTimer);
+    btnTimer = setTimeout(function () {
+      copyBtn.textContent = 'Copy';
+      setStatus('');
+    }, 1800);
+  }
+
+  function copyAndRecord(text, clearBox) {
+    if (!text || !text.trim()) return;
+    writeClipboard(text).then(function (ok) {
+      if (!ok) {
+        setStatus('Could not copy. Please select the text and copy it manually.');
+        return;
+      }
+      history = [{ id: String(Date.now()), text: text, ts: Date.now() }]
+        .concat(history.filter(function (h) { return h.text !== text; }))
+        .slice(0, MAX);
+      writeHistory();
+      if (clearBox) {
+        pad.value = '';
+        save(DRAFT_KEY, '');
+        updateButton();
+      }
+      flashCopied();
       render();
     });
   }
 
-  pad.addEventListener('input', function () { lsSet(DK, pad.value); updateBtn(); });
-  btn.addEventListener('click', function () { copyAndRecord(pad.value, true); });
-  clearBtn.addEventListener('click', function () { history = []; lsSet(HK, '[]'); render(); });
+  function makeBtn(label, onClick) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ghost-btn';
+    b.textContent = label;
+    b.addEventListener('click', onClick);
+    return b;
+  }
 
-  updateBtn(); render();
+  function render() {
+    listEl.textContent = '';
+    emptyEl.hidden = history.length > 0;
+    clearBtn.hidden = history.length === 0;
+
+    history.forEach(function (h) {
+      var entry = document.createElement('div');
+      entry.className = 'entry' + (expandedId === h.id ? ' open' : '');
+
+      var p = document.createElement('p');
+      p.className = 'entry-text';
+      p.textContent = h.text;
+      p.tabIndex = 0;
+      p.setAttribute('role', 'button');
+      p.setAttribute('aria-expanded', expandedId === h.id ? 'true' : 'false');
+      function toggle() {
+        expandedId = expandedId === h.id ? '' : h.id;
+        render();
+        var again = listEl.querySelector('[data-id="' + h.id + '"]');
+        if (again) again.focus();
+      }
+      p.dataset.id = h.id;
+      p.addEventListener('click', toggle);
+      p.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+      });
+
+      var foot = document.createElement('div');
+      foot.className = 'entry-foot';
+      var when = document.createElement('span');
+      when.className = 'when';
+      when.textContent = fmt(h.ts);
+
+      var actions = document.createElement('div');
+      actions.className = 'actions';
+      actions.appendChild(makeBtn('Copy again', function () { copyAndRecord(h.text, false); }));
+      actions.appendChild(makeBtn('Edit', function () {
+        pad.value = h.text;
+        save(DRAFT_KEY, h.text);
+        updateButton();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        pad.focus({ preventScroll: true });
+      }));
+
+      foot.appendChild(when);
+      foot.appendChild(actions);
+      entry.appendChild(p);
+      entry.appendChild(foot);
+      listEl.appendChild(entry);
+    });
+  }
+
+  pad.addEventListener('input', function () {
+    save(DRAFT_KEY, pad.value);
+    updateButton();
+  });
+  copyBtn.addEventListener('click', function () { copyAndRecord(pad.value, true); });
+  clearBtn.addEventListener('click', function () {
+    history = [];
+    expandedId = '';
+    writeHistory();
+    render();
+  });
+
+  // Keep several open tabs in sync
+  window.addEventListener('storage', function (e) {
+    if (e.key === HISTORY_KEY) { history = readHistory(); render(); }
+  });
+
+  history = readHistory();
+  pad.value = load(DRAFT_KEY) || '';
+  updateButton();
+  render();
 })();
 </script>
 </body>
