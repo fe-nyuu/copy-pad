@@ -85,6 +85,22 @@
   .copy-btn:active:not(:disabled) { filter: brightness(0.95); }
   .copy-btn:disabled { opacity: .4; cursor: not-allowed; }
 
+  .hint {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 6px 7px; margin-top: -4px; font-size: 13px; color: #A8A395;
+  }
+  .combo { display: inline-flex; align-items: center; gap: 5px; }
+  kbd {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 24px; padding: 0 7px;
+    border: 1px solid #4A463E; border-bottom-width: 2px; border-radius: 6px;
+    background: #262421; color: #D9D5C8;
+    font-family: inherit; font-size: 12px; font-weight: 400; line-height: 1;
+  }
+  kbd svg { width: 13px; height: 13px; display: block; }
+  /* Touch-only devices have no keyboard shortcut to show */
+  @media (hover: none) and (pointer: coarse) { .hint { display: none; } }
+
   .status { min-height: 20px; font-size: 15px; color: #A8A395; }
 
   .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
@@ -142,7 +158,13 @@
       <div class="pad-wrap">
         <textarea id="pad" rows="7" placeholder="Type or paste here…" autocomplete="off" autocapitalize="sentences"></textarea>
       </div>
-      <button type="button" id="copyBtn" class="copy-btn" disabled>Copy</button>
+      <button type="button" id="copyBtn" class="copy-btn" disabled aria-keyshortcuts="Control+Enter Meta+Enter">Copy</button>
+      <div class="hint" aria-label="Keyboard shortcuts">
+        <span class="combo"><kbd>Ctrl</kbd><kbd aria-label="Enter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v6a3 3 0 0 1-3 3H5"/><path d="m9 10-4 4 4 4"/></svg></kbd></span>
+        <span>on Windows, or</span>
+        <span class="combo"><kbd>⌘</kbd><kbd aria-label="Enter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v6a3 3 0 0 1-3 3H5"/><path d="m9 10-4 4 4 4"/></svg></kbd></span>
+        <span>on Mac</span>
+      </div>
       <div id="status" class="status" role="status" aria-live="polite"></div>
     </section>
 
@@ -322,6 +344,14 @@
     updateButton();
   });
   copyBtn.addEventListener('click', function () { copyAndRecord(pad.value, true); });
+
+  // Shortcut: Ctrl+Enter (Windows/Linux) or Cmd+Enter (Mac)
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || e.isComposing || e.repeat) return;
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    if (!copyBtn.disabled) copyAndRecord(pad.value, true);
+  });
   clearBtn.addEventListener('click', function () {
     history = [];
     expandedId = '';
